@@ -223,3 +223,64 @@ body {
   font-size: 14px;
   margin-bottom: 16px;
 }
+.auth {
+  max-width: 380px;
+  margin: 60px auto;
+  background: #fff;
+  padding: 28px;
+  border-radius: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+.auth h2 {
+  margin-bottom: 16px;
+  text-align: center;
+}
+.auth input {
+  display: block;
+  width: 100%;
+  padding: 11px 12px;
+  margin-bottom: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.auth button {
+  width: 100%;
+  padding: 11px;
+  border: none;
+  border-radius: 8px;
+  background: #1f3a5f;
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+}
+.auth-error {
+  color: #b91c1c;
+  font-size: 13px;
+  min-height: 18px;
+  margin-bottom: 8px;
+}
+.auth-switch {
+  text-align: center;
+  margin-top: 14px;
+  font-size: 14px;
+}
+.userbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+  font-size: 14px;
+  color: #475569;
+}
+.userbar button {
+  padding: 6px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+}
+.userbar span {
+  color: #fff;
+  font-weight: 600;
+}

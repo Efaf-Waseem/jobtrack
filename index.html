@@ -10,7 +10,20 @@
     <div class="logo">Job<span>Track</span></div>
     <p>Track all your job applications in one place</p>
   </header>
-
+<section id="auth-screen" class="auth" style="display:none">
+  <h2 id="auth-title">Login</h2>
+  <form id="auth-form">
+    <input id="auth-name" placeholder="Your name">
+    <input id="auth-email" type="email" placeholder="Email" required>
+    <input id="auth-password" type="password" placeholder="Password (min 6 characters)" required>
+    <p id="auth-error" class="auth-error"></p>
+    <button type="submit" id="auth-submit">Login</button>
+  </form>
+  <p class="auth-switch">
+    <span id="auth-switch-text">New here?</span>
+    <a href="#" id="auth-toggle">Create an account</a>
+  </p>
+</section>
   <main class="container">
     <section class="stats" id="stats"></section>
 

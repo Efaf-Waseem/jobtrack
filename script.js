@@ -1,11 +1,123 @@
-const API = "http://localhost:5000/api/jobs";
+const BASE = "http://localhost:5000";
+const API = BASE + "/api/jobs";
 const statuses = ["applied", "interview", "offer", "rejected"];
 const form = document.getElementById("add-form");
 const stats = document.getElementById("stats");
 const searchBox = document.getElementById("search");
 const sortBox = document.getElementById("sort");
+const mainEl = document.querySelector("main.container");
+const authScreen = document.getElementById("auth-screen");
+const authForm = document.getElementById("auth-form");
 let allJobs = [];
+let authMode = "login";
 
+// ---------- Auth helpers ----------
+async function authFetch(url, options) {
+  const res = await fetch(url, {
+    ...(options || {}),
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + localStorage.getItem("jt_token"),
+    },
+  });
+  if (res.status === 401) {
+    logout();
+    throw new Error("Not logged in");
+  }
+  return res;
+}
+
+function renderUserBar() {
+  let bar = document.getElementById("userbar");
+  if (!bar) {
+    bar = document.createElement("div");
+    bar.id = "userbar";
+    bar.className = "userbar";
+    mainEl.prepend(bar);
+  }
+  const user = JSON.parse(localStorage.getItem("jt_user") || "{}");
+  bar.innerHTML = "<span></span><button>Logout</button>";
+  bar.querySelector("span").textContent = "Hi, " + (user.name || "there");
+  bar.querySelector("button").addEventListener("click", logout);
+}
+
+function showApp() {
+  authScreen.style.display = "none";
+  mainEl.style.display = "";
+  renderUserBar();
+  loadJobs();
+}
+
+function showAuth() {
+  mainEl.style.display = "none";
+  authScreen.style.display = "block";
+}
+
+function logout() {
+  localStorage.removeItem("jt_token");
+  localStorage.removeItem("jt_user");
+  allJobs = [];
+  showAuth();
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const isLogin = mode === "login";
+  document.getElementById("auth-title").textContent = isLogin
+    ? "Login"
+    : "Create account";
+  document.getElementById("auth-name").style.display = isLogin ? "none" : "block";
+  document.getElementById("auth-submit").textContent = isLogin
+    ? "Login"
+    : "Register";
+  document.getElementById("auth-switch-text").textContent = isLogin
+    ? "New here?"
+    : "Already have an account?";
+  document.getElementById("auth-toggle").textContent = isLogin
+    ? "Create an account"
+    : "Login";
+  document.getElementById("auth-error").textContent = "";
+}
+
+document.getElementById("auth-toggle").addEventListener("click", function (e) {
+  e.preventDefault();
+  setAuthMode(authMode === "login" ? "register" : "login");
+});
+
+authForm.addEventListener("submit", async function (e) {
+  e.preventDefault();
+  const errorEl = document.getElementById("auth-error");
+  errorEl.textContent = "";
+
+  const body = {
+    email: document.getElementById("auth-email").value,
+    password: document.getElementById("auth-password").value,
+  };
+  if (authMode === "register") {
+    body.name = document.getElementById("auth-name").value;
+  }
+
+  try {
+    const res = await fetch(BASE + "/api/auth/" + authMode, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      errorEl.textContent = data.message || "Something went wrong";
+      return;
+    }
+    localStorage.setItem("jt_token", data.token);
+    localStorage.setItem("jt_user", JSON.stringify(data.user));
+    authForm.reset();
+    showApp();
+  } catch (err) {
+    errorEl.textContent = "Cannot connect to the server. Is it running?";
+  }
+});
+
+// ---------- Jobs ----------
 function followUpState(job) {
   if (!job.followUp) return null;
   if (job.status !== "applied" && job.status !== "interview") return null;
@@ -19,10 +131,11 @@ function followUpState(job) {
 
 async function loadJobs() {
   try {
-    const res = await fetch(API);
+    const res = await authFetch(API);
     allJobs = await res.json();
     applyFilter();
   } catch (err) {
+    if (err.message === "Not logged in") return;
     stats.textContent = "Cannot connect to the server. Is it running?";
   }
 }
@@ -108,9 +221,8 @@ function makeCard(job) {
 
   card.querySelector(".move").addEventListener("click", async function () {
     const next = statuses[(statuses.indexOf(job.status) + 1) % statuses.length];
-    await fetch(API + "/" + job._id, {
+    await authFetch(API + "/" + job._id, {
       method: "PUT",
-      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: next }),
     });
     loadJobs();
@@ -143,9 +255,8 @@ function makeCard(job) {
         alert("Job title and company cannot be empty.");
         return;
       }
-      await fetch(API + "/" + job._id, {
+      await authFetch(API + "/" + job._id, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title: title,
           company: company,
@@ -161,7 +272,7 @@ function makeCard(job) {
   });
 
   card.querySelector(".delete").addEventListener("click", async function () {
-    await fetch(API + "/" + job._id, { method: "DELETE" });
+    await authFetch(API + "/" + job._id, { method: "DELETE" });
     loadJobs();
   });
 
@@ -220,9 +331,8 @@ form.addEventListener("submit", async function (e) {
     month: "long",
   });
 
-  await fetch(API, {
+  await authFetch(API, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       title: document.getElementById("job-title").value,
       company: document.getElementById("company").value,
@@ -238,4 +348,10 @@ form.addEventListener("submit", async function (e) {
   loadJobs();
 });
 
-loadJobs();
+// ---------- Start ----------
+setAuthMode("login");
+if (localStorage.getItem("jt_token")) {
+  showApp();
+} else {
+  showAuth();
+}
