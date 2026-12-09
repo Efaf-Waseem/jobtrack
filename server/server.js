@@ -14,10 +14,31 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB connected"))
-  .catch((err) => console.log("MongoDB error:", err.message));
+let connectPromise = null;
+function connectDB() {
+  if (mongoose.connection.readyState === 1) return Promise.resolve();
+  if (!connectPromise) {
+    connectPromise = mongoose
+      .connect(process.env.MONGO_URI, { serverSelectionTimeoutMS: 8000 })
+      .then(() => console.log("MongoDB connected"))
+      .catch((err) => {
+        connectPromise = null;
+        console.log("MongoDB error:", err.message);
+        throw err;
+      });
+  }
+  return connectPromise;
+}
+connectDB().catch(() => {});
+
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    res.status(500).json({ message: "Database connection failed" });
+  }
+});
 
 if (!process.env.JWT_SECRET) {
   console.log("WARNING: JWT_SECRET is missing in .env");
