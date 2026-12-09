@@ -1,35 +1,66 @@
 # JobTrack
 
-A full-stack job application tracker. Add the jobs you apply to and move them through each stage of the hiring process on a simple board.
+A full-stack job application tracker with user accounts. Track every application on a Kanban board, get follow-up reminders, and install it on your phone as an app.
+
+**Live demo:** https://jobtrack-server.vercel.app
+
+**Demo login** (no sign-up needed)
+- Email: `demo@jobtrack.app`
+- Password: `demo1234`
+
+> The first load can take a few seconds because the free server wakes up from sleep.
+
+![JobTrack dashboard](screenshots/dashboard.png)
 
 ## Features
-- Add an application with job title, company and date
-- Board with four stages: Applied, Interview, Offer, Rejected
-- Move an application to the next stage, or delete it
-- Live stats for total applications, interviews, offers and rejections
-- All data saved in a MongoDB database
 
-## Tech Stack
-- **Frontend:** HTML, CSS, JavaScript
+- Register and log in with JWT authentication; passwords are hashed with bcrypt
+- Every user sees only their own applications
+- Kanban board with four stages: Applied, Interview, Offer, Rejected
+- Add, edit, move and delete applications
+- Follow-up reminders: overdue and due-today highlights, plus a "Follow-ups due" counter
+- Search by job title or company, and sort by newest, oldest or company name
+- Stats dashboard (total, interviews, offers, rejected)
+- Installable on Android and iPhone as a Progressive Web App (PWA)
+
+## Tech stack
+
+- **Frontend:** HTML, CSS, vanilla JavaScript
 - **Backend:** Node.js, Express
 - **Database:** MongoDB Atlas with Mongoose
+- **Auth:** JSON Web Tokens (jsonwebtoken), bcryptjs
+- **Hosting:** Vercel (serverless functions + static frontend)
 
 ## API
-| Method | Endpoint | Description |
-|---|---|---|
-| GET | /api/jobs | List all applications |
-| POST | /api/jobs | Add an application |
-| PUT | /api/jobs/:id | Update an application (for example its status) |
-| DELETE | /api/jobs/:id | Delete an application |
 
-## Run Locally
-1. Clone the repository
-2. Go into the server folder and install packages:
-   `cd server` then `npm install`
-3. Create a file `server/.env` and add your MongoDB connection string:
-   `MONGO_URI=your_mongodb_connection_string`
-4. Start the server: `node server.js`
-5. Open `index.html` with Live Server
+| Method | Endpoint | Description | Auth |
+|--------|----------|-------------|------|
+| POST | `/api/auth/register` | Create an account | No |
+| POST | `/api/auth/login` | Log in and receive a token | No |
+| GET | `/api/jobs` | List my applications | Yes |
+| POST | `/api/jobs` | Add an application | Yes |
+| PUT | `/api/jobs/:id` | Update an application | Yes |
+| DELETE | `/api/jobs/:id` | Delete an application | Yes |
+
+## Run locally
+
+1. Clone the repo and install dependencies:
+   ```
+   git clone https://github.com/Efaf-Waseem/jobtrack.git
+   cd jobtrack/server
+   npm install
+   ```
+2. Create `server/.env` with:
+   ```
+   MONGO_URI=your_mongodb_atlas_connection_string
+   JWT_SECRET=any_long_random_string
+   ```
+3. Start the server:
+   ```
+   node server.js
+   ```
+4. Open `index.html` with a local server such as VS Code Live Server.
 
 ## Author
-Built by Ifaf Waseem
+
+Ifaf Waseem
