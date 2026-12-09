@@ -1,4 +1,7 @@
-const BASE = "http://localhost:5000";
+const BASE =
+  location.hostname === "localhost" || location.hostname === "127.0.0.1"
+    ? "http://localhost:5000"
+    : "";
 const API = BASE + "/api/jobs";
 const statuses = ["applied", "interview", "offer", "rejected"];
 const form = document.getElementById("add-form");
