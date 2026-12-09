@@ -1,5 +1,8 @@
 <!DOCTYPE html>
 <html>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
 <head>
   <title>JobTrack</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -66,5 +69,10 @@
   </main>
 
   <script src="script.js"></script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("sw.js");
+  }
+</script>
 </body>
 </html>
