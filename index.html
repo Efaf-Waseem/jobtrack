@@ -1,101 +1,137 @@
 <!DOCTYPE html>
-<html>
-  <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#1f3a5f">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<html lang="en">
 <head>
+  <meta charset="UTF-8">
   <title>JobTrack</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0f1f3a">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <div class="logo">Job<span>Track</span></div>
-    <p>Track all your job applications in one place</p>
-  </header>
-<section id="auth-screen" class="auth" style="display:none">
-  <h2 id="auth-title">Login</h2>
-  <form id="auth-form">
-    <input id="auth-name" placeholder="Your name">
-    <input id="auth-email" type="email" placeholder="Email" required>
-    <input id="auth-password" type="password" placeholder="Password (min 6 characters)" required>
-    <p id="auth-error" class="auth-error"></p>
-    <button type="submit" id="auth-submit">Login</button>
-  </form>
-  <p class="auth-switch">
-    <span id="auth-switch-text">New here?</span>
-    <a href="#" id="auth-toggle">Create an account</a>
-  </p>
-</section>
-  <main class="container">
-    <section class="stats" id="stats"></section>
-
-    <form id="add-form">
-      <input id="job-title" placeholder="Job title" required>
-      <input id="company" placeholder="Company" required>
-      <input type="date" id="job-date">
-      <input id="job-link" placeholder="Job link (optional)">
-<input id="job-notes" placeholder="Notes (optional)">
-<label class="field">Follow up on
-  <input type="date" id="job-followup">
-</label>
-      <button type="submit">+ Add application</button>
+  <section id="auth-screen" class="auth" style="display:none">
+    <div class="auth-brand">Job<span>Track</span></div>
+    <p class="auth-tag">Track all your job applications in one place</p>
+    <h2 id="auth-title">Login</h2>
+    <form id="auth-form">
+      <input id="auth-name" placeholder="Your name">
+      <input id="auth-email" type="email" placeholder="Email" required>
+      <input id="auth-password" type="password" placeholder="Password (min 6 characters)" required>
+      <p id="auth-error" class="auth-error"></p>
+      <button type="submit" id="auth-submit">Login</button>
     </form>
-    <input id="search" class="search" placeholder="Search by job title or company...">
-    <select id="sort" class="sort">
-  <option value="newest">Newest first</option>
-  <option value="oldest">Oldest first</option>
-  <option value="company">Company A–Z</option>
-</select>
+    <p class="auth-switch">
+      <span id="auth-switch-text">New here?</span>
+      <a href="#" id="auth-toggle">Create an account</a>
+    </p>
+  </section>
 
-    <section class="board">
-      <div class="column" data-status="applied">
-        <h2>Applied <span class="count"></span></h2>
-        <div class="cards"></div>
+  <main class="container">
+    <aside class="sidebar">
+      <div class="brand">Job<span>Track</span></div>
+      <nav class="nav">
+        <button data-view="all" class="active"><span class="ico">📊</span><span class="label">Dashboard</span></button>
+        <button data-view="due"><span class="ico">⏰</span><span class="label">Follow-ups</span><span class="badge" id="due-badge" style="display:none">0</span></button>
+        <button id="nav-add"><span class="ico">➕</span><span class="label">New</span></button>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-chip">
+          <div class="avatar" id="avatar">?</div>
+          <div class="user-name" id="user-name"></div>
+        </div>
+        <div class="footer-actions">
+          <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
+          <button id="logout-btn" class="logout-btn">Logout</button>
+        </div>
       </div>
-      <div class="column" data-status="interview">
-        <h2>Interview <span class="count"></span></h2>
-        <div class="cards"></div>
+    </aside>
+
+    <div class="content">
+      <div class="page-head">
+        <div>
+          <h1 id="page-title">Dashboard</h1>
+          <p id="greeting"></p>
+        </div>
+        <button id="new-btn" class="new-btn">+ New application</button>
       </div>
-      <div class="column" data-status="offer">
-        <h2>Offer <span class="count"></span></h2>
-        <div class="cards"></div>
+
+      <section class="stats" id="stats"></section>
+
+      <form id="add-form">
+        <input id="job-title" placeholder="Job title" required>
+        <input id="company" placeholder="Company" required>
+        <label class="field">Applied on
+          <input type="date" id="job-date">
+        </label>
+        <input id="job-link" placeholder="Job link (optional)">
+        <input id="job-notes" placeholder="Notes (optional)">
+        <label class="field">Follow up on
+          <input type="date" id="job-followup">
+        </label>
+        <div class="form-actions">
+          <button type="submit">Save application</button>
+          <button type="button" id="cancel-add" class="ghost">Cancel</button>
+        </div>
+      </form>
+
+      <div class="toolbar">
+        <input id="search" class="search" placeholder="Search by job title or company...">
+        <select id="sort" class="sort">
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="company">Company A–Z</option>
+        </select>
       </div>
-      <div class="column" data-status="rejected">
-        <h2>Rejected <span class="count"></span></h2>
-        <div class="cards"></div>
-      </div>
-    </section>
+
+      <section class="board">
+        <div class="column" data-status="applied">
+          <h2>Applied <span class="count"></span></h2>
+          <div class="cards"></div>
+        </div>
+        <div class="column" data-status="interview">
+          <h2>Interview <span class="count"></span></h2>
+          <div class="cards"></div>
+        </div>
+        <div class="column" data-status="offer">
+          <h2>Offer <span class="count"></span></h2>
+          <div class="cards"></div>
+        </div>
+        <div class="column" data-status="rejected">
+          <h2>Rejected <span class="count"></span></h2>
+          <div class="cards"></div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script src="script.js"></script>
   <script>
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("sw.js");
-  }
-</script>
-<button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode">🌙</button>
-<script>
-  (function () {
-    var btn = document.getElementById("theme-toggle");
-    var saved = localStorage.getItem("jt_theme");
-    var dark = saved
-      ? saved === "dark"
-      : window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-    function apply() {
-      document.body.classList.toggle("dark", dark);
-      btn.textContent = dark ? "☀️" : "🌙";
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js");
     }
+  </script>
+  <script>
+    (function () {
+      var btn = document.getElementById("theme-toggle");
+      var saved = localStorage.getItem("jt_theme");
+      var dark = saved
+        ? saved === "dark"
+        : window.matchMedia("(prefers-color-scheme: dark)").matches;
 
-    btn.addEventListener("click", function () {
-      dark = !dark;
-      localStorage.setItem("jt_theme", dark ? "dark" : "light");
+      function apply() {
+        document.body.classList.toggle("dark", dark);
+        btn.textContent = dark ? "☀️" : "🌙";
+      }
+
+      btn.addEventListener("click", function () {
+        dark = !dark;
+        localStorage.setItem("jt_theme", dark ? "dark" : "light");
+        apply();
+      });
+
       apply();
-    });
-
-    apply();
-  })();
-</script>
+    })();
+  </script>
 </body>
 </html>

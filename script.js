@@ -13,6 +13,7 @@ const authScreen = document.getElementById("auth-screen");
 const authForm = document.getElementById("auth-form");
 let allJobs = [];
 let authMode = "login";
+let view = "all";
 
 // ---------- Auth helpers ----------
 async function authFetch(url, options) {
@@ -30,24 +31,19 @@ async function authFetch(url, options) {
   return res;
 }
 
-function renderUserBar() {
-  let bar = document.getElementById("userbar");
-  if (!bar) {
-    bar = document.createElement("div");
-    bar.id = "userbar";
-    bar.className = "userbar";
-    mainEl.prepend(bar);
-  }
+function updateSidebar() {
   const user = JSON.parse(localStorage.getItem("jt_user") || "{}");
-  bar.innerHTML = "<span></span><button>Logout</button>";
-  bar.querySelector("span").textContent = "Hi, " + (user.name || "there");
-  bar.querySelector("button").addEventListener("click", logout);
+  const name = user.name || "there";
+  document.getElementById("user-name").textContent = name;
+  document.getElementById("avatar").textContent = name.charAt(0).toUpperCase();
+  document.getElementById("greeting").textContent =
+    "Hi, " + name + " 👋 Here is your job hunt at a glance.";
 }
 
 function showApp() {
   authScreen.style.display = "none";
   mainEl.style.display = "";
-  renderUserBar();
+  updateSidebar();
   loadJobs();
 }
 
@@ -120,6 +116,38 @@ authForm.addEventListener("submit", async function (e) {
   }
 });
 
+// ---------- Sidebar / views ----------
+function setView(v) {
+  view = v;
+  document.querySelectorAll(".nav button[data-view]").forEach(function (b) {
+    b.classList.toggle("active", b.dataset.view === v);
+  });
+  document.getElementById("page-title").textContent =
+    v === "due" ? "Follow-ups" : "Dashboard";
+  applyFilter();
+}
+
+function openForm() {
+  setView("all");
+  form.classList.add("open");
+  form.scrollIntoView({ behavior: "smooth", block: "center" });
+  document.getElementById("job-title").focus();
+}
+
+function closeForm() {
+  form.classList.remove("open");
+}
+
+document.querySelectorAll(".nav button[data-view]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    setView(b.dataset.view);
+  });
+});
+document.getElementById("nav-add").addEventListener("click", openForm);
+document.getElementById("new-btn").addEventListener("click", openForm);
+document.getElementById("cancel-add").addEventListener("click", closeForm);
+document.getElementById("logout-btn").addEventListener("click", logout);
+
 // ---------- Jobs ----------
 function followUpState(job) {
   if (!job.followUp) return null;
@@ -146,6 +174,10 @@ async function loadJobs() {
 function applyFilter() {
   const q = searchBox.value.trim().toLowerCase();
   const shown = allJobs.filter(function (j) {
+    if (view === "due") {
+      const s = followUpState(j);
+      if (s !== "overdue" && s !== "today") return false;
+    }
     return (
       (j.title || "").toLowerCase().includes(q) ||
       (j.company || "").toLowerCase().includes(q)
@@ -312,6 +344,10 @@ function render(jobs) {
     return s === "overdue" || s === "today";
   }).length;
 
+  const badge = document.getElementById("due-badge");
+  badge.textContent = dueCount;
+  badge.style.display = dueCount > 0 ? "" : "none";
+
   stats.innerHTML = `
     <div class="stat"><strong>${allJobs.length}</strong><span>Total applications</span></div>
     <div class="stat interview"><strong>${count("interview")}</strong><span>Interviews</span></div>
@@ -348,6 +384,7 @@ form.addEventListener("submit", async function (e) {
   });
 
   form.reset();
+  closeForm();
   loadJobs();
 });
 
