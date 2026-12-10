@@ -1,6 +1,6 @@
 # JobTrack
 
-A full-stack job application tracker with user accounts. Track every application on a Kanban board, get follow-up reminders, and install it on your phone as an app.
+A full-stack job application tracker with user accounts. Manage every application on a drag-and-drop Kanban board, get follow-up reminders, see analytics, and install it on your phone as an app.
 
 **Live demo:** https://jobtrack-server.vercel.app
 
@@ -8,24 +8,30 @@ A full-stack job application tracker with user accounts. Track every application
 - Email: `demo@jobtrack.app`
 - Password: `demo1234`
 
-> The first load can take a few seconds because the free server wakes up from sleep.
+> The first load can take a few seconds while the free server wakes up.
 
 ![JobTrack dashboard](screenshots/dashboard.png)
+
+| Analytics | Dark mode |
+|-----------|-----------|
+| ![Analytics](screenshots/analytics.png) | ![Dark mode](screenshots/dark.png) |
 
 ## Features
 
 - Register and log in with JWT authentication; passwords are hashed with bcrypt
 - Every user sees only their own applications
-- Kanban board with four stages: Applied, Interview, Offer, Rejected
+- Kanban board (Applied, Interview, Offer, Rejected) with drag and drop
 - Add, edit, move and delete applications
-- Follow-up reminders: overdue and due-today highlights, plus a "Follow-ups due" counter
+- Follow-up reminders: overdue and due-today highlights, a dedicated Follow-ups view and a sidebar badge
+- Analytics page: interview rate, offer rate, status breakdown and applications per month
 - Search by job title or company, and sort by newest, oldest or company name
-- Stats dashboard (total, interviews, offers, rejected)
+- Dark mode that remembers your choice
+- Responsive layout: sidebar on desktop, bottom navigation bar on phones
 - Installable on Android and iPhone as a Progressive Web App (PWA)
 
 ## Tech stack
 
-- **Frontend:** HTML, CSS, vanilla JavaScript
+- **Frontend:** HTML, CSS, vanilla JavaScript, Chart.js, SortableJS
 - **Backend:** Node.js, Express
 - **Database:** MongoDB Atlas with Mongoose
 - **Auth:** JSON Web Tokens (jsonwebtoken), bcryptjs
