@@ -199,6 +199,7 @@ function applyFilter() {
 function makeCard(job) {
   const card = document.createElement("div");
   card.className = "card";
+  card.dataset.id = job._id;
   card.innerHTML = `
     <h3></h3>
     <p></p>
