@@ -284,3 +284,56 @@ body {
   color: #fff;
   font-weight: 600;
 }
+.theme-toggle {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: none;
+  background: #1f3a5f;
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  z-index: 50;
+}
+
+body.dark {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+body.dark h2,
+body.dark h3,
+body.dark .stat strong {
+  color: #f1f5f9;
+}
+body.dark .stat,
+body.dark #add-form,
+body.dark .auth,
+body.dark .card {
+  background: #1e293b;
+  color: #e2e8f0;
+}
+body.dark .column {
+  background: #111c33;
+  color: #e2e8f0;
+}
+body.dark .card .notes {
+  background: #172033;
+  color: #cbd5e1;
+}
+body.dark input,
+body.dark textarea,
+body.dark select {
+  background: #0f172a;
+  color: #e2e8f0;
+  border-color: #334155;
+}
+body.dark .field {
+  color: #94a3b8;
+}
+body.dark .userbar {
+  color: #cbd5e1;
+}
