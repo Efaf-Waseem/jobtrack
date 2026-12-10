@@ -466,3 +466,32 @@ body.dark .card .followup.overdue { color: #fca5a5; }
 .cards { min-height: 70px; }
 .card { cursor: grab; }
 .drag-ghost { opacity: 0.35; }
+.an-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.an-kpi {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+  border-top: 4px solid #2563eb;
+}
+.an-kpi strong { display: block; font-size: 28px; color: var(--text); }
+.an-kpi span { color: var(--muted); font-size: 14px; }
+.an-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+.an-card {
+  background: var(--surface);
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.an-card h3 { font-size: 15px; margin-bottom: 12px; color: var(--text); }
+.an-box { position: relative; height: 260px; }
+.an-note { color: var(--muted); font-size: 13px; margin-top: 12px; }
